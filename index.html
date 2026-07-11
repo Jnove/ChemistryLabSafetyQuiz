@@ -10,7 +10,19 @@
         h1 { text-align: center; color: #333; }
         .question { margin: 15px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
         .question p { margin: 0 0 10px 0; }
-        .options { display: flex; gap: 10px; }
+        .options { display: flex; flex-wrap: wrap; gap: 10px; }
+        .options button.selected { background-color: #ffc107; color: #212529; }
+        .options button:focus-visible, .pagination button:focus-visible, .wrong-link:focus-visible { outline: 3px solid #80bdff; outline-offset: 2px; }
+        .option-image {
+            display: block;
+            width: 150px;
+            max-width: 100%;
+            height: 150px;
+            object-fit: contain;
+            margin: 8px auto 0;
+            background: white;
+            border-radius: 4px;
+        }
         .options button { padding: 5px 15px; cursor: pointer; border: none; border-radius: 5px; background-color: #007BFF; color: white; }
         .options button:hover { background-color: #0056b3; }
         .result { margin-top: 10px; font-weight: bold; }
@@ -37,6 +49,20 @@
             background-color: #ccc;
             cursor: not-allowed;
         }
+        #pageInfo { display: inline-block; min-width: 90px; color: #555; }
+        #progressInfo { text-align: center; color: #666; margin: 8px 0 0; }
+        .multi-hint { color: #666; font-size: 14px; }
+        .confirm-answer { background-color: #28a745 !important; }
+        .wrong-link { width: 100%; padding: 0; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+        .question.highlight { border-color: #007BFF; box-shadow: 0 0 0 3px rgba(0,123,255,.2); }
+        .image-options button { flex: 1 1 calc(25% - 10px); min-width: 150px; }
+        @media (max-width: 600px) {
+            body { margin: 10px; }
+            .container { padding: 12px; }
+            .image-options button { flex-basis: calc(50% - 10px); min-width: 120px; }
+            .option-image { width: 120px; height: 120px; }
+            .pagination button { margin: 0 4px; padding: 10px 14px; }
+        }
         .quiz-selection {
             text-align: center;
             margin: 15px 0;
@@ -60,12 +86,15 @@
             <select id="quizSet" onchange="changeQuizSet(this.value)">
                 <option value="化学实验教学中心安全知识练习题（I）">化学实验教学中心安全知识练习题（I）</option>
                 <option value="化学实验教学中心安全知识练习题（II）">化学实验教学中心安全知识练习题（II）</option>
+                <option value="化学实验教学中心安全知识练习题（III）">化学实验教学中心安全知识练习题（III）</option>
             </select>
         </div>
         <div id="quiz"></div>
         <div class="pagination">
             <button id="prevBtn" onclick="prevPage()">上一页</button>
+            <span id="pageInfo" aria-live="polite"></span>
             <button id="nextBtn" onclick="nextPage()">下一页</button>
+            <p id="progressInfo" aria-live="polite"></p>
         </div>
         <div id="wrongQuestions">
             <h2>错题集</h2>
@@ -467,13 +496,270 @@
   { "text": "133、强氧化剂与有机物、镁粉、铝粉、锌粉可形成爆炸性混合物，以下哪种物质是安全的？A. H2O2 B. NH4NO3 C. K2SO4 D. 高氯酸及其盐", "answer": "C" },
   { "text": "134、苯属于高毒类化学品，下列叙述正确的是：A. 短期接触，苯对中枢神经系统产生麻痹作用，引起急性中毒 B. 长期接触，苯会对血液造成极大伤害，引起慢性中毒 C. 对皮肤、粘膜有刺激作用，是致癌物质 D. 以上都是", "answer": "D" },
   { "text": "135、丙酮属于低毒类化学品，下列叙述正确的是：A. 它的闪点只有-18℃，具有高度易燃性 B. 对神经系统有麻醉作用，并对黏膜有刺激作用 C. 它的沸点只有56℃，极易挥发 D. 以上都对", "answer": "D" }
-                // 你可以添加剩余 132 题
-            ]
+            ],
+            "化学实验教学中心安全知识练习题（III）": [
+                {
+                                "text": "一、判断题 1、每种危化品必须要有相对应MSDS中文16项的化学品安全技术说明书。",
+                                "answer": true
+                },
+                {
+                                "text": "2、危化品易燃，其蒸气与空气可形成爆炸性混合物。",
+                                "answer": true
+                },
+                {
+                                "text": "3、易燃危化品与氧化剂接触会产生猛烈反应。",
+                                "answer": true
+                },
+                {
+                                "text": "4、一氧化碳不属于有害燃烧物。",
+                                "answer": false
+                },
+                {
+                                "text": "5、如果有化学品不慎进入眼睛，应该立即用大量清水冲洗眼睛，至少15分钟。",
+                                "answer": true
+                },
+                {
+                                "text": "6、危化品运输时所用的槽罐车应有接地链。",
+                                "answer": true
+                },
+                {
+                                "text": "7、危化品泄露处理时手部防护应使用线手套。",
+                                "answer": false
+                },
+                {
+                                "text": "8、易燃液体应该盛装在具有防腐功能的金属容器中。",
+                                "answer": true
+                },
+                {
+                                "text": "9、MSDS的中文名称是化学品安全技术说明书。",
+                                "answer": true
+                },
+                {
+                                "text": "10、生产现场可以使用饮料瓶等盛装化学品。",
+                                "answer": false
+                },
+                {
+                                "text": "11、闪点越低，危险性越小。",
+                                "answer": false
+                },
+                {
+                                "text": "12、压缩空气属于危险化学品。",
+                                "answer": true
+                },
+                {
+                                "text": "13、化学品盛装容器必须贴有标签。",
+                                "answer": true
+                },
+                {
+                                "text": "14、使用丙酮清洁时不需要佩戴口罩。",
+                                "answer": false
+                },
+                {
+                                "text": "15、化学性质相抵触或灭火方法不同的两类危险化学品，不得混合贮存。",
+                                "answer": true
+                },
+                {
+                                "text": "16、所有危险化学品用完后应该及时存放到指定区域。",
+                                "answer": true
+                },
+                {
+                                "text": "二、单选题 1、下面不属于危化品安全技术说明书内容的是",
+                                "options": {
+                                                "A": "劳保佩戴",
+                                                "B": "危化品概述",
+                                                "C": "急救措施",
+                                                "D": "运输信息"
+                                },
+                                "answer": "A"
+                },
+                {
+                                "text": "2、下面不属于危化品贮存安全技术要求的是",
+                                "options": {
+                                                "A": "库房内、外消防通道畅通",
+                                                "B": "距墙保持0.5米间距",
+                                                "C": "不同种类可以混放",
+                                                "D": "库房应远离人员密集区"
+                                },
+                                "answer": "C"
+                },
+                {
+                                "text": "3、发生危险化学品事故后，应该向哪个方向疏散？",
+                                "options": {
+                                                "A": "下风",
+                                                "B": "上风",
+                                                "C": "顺风",
+                                                "D": "原地"
+                                },
+                                "answer": "B"
+                },
+                {
+                                "text": "4、K520胶水属于哪类危化品？",
+                                "options": {
+                                                "A": "甲类",
+                                                "B": "丙类",
+                                                "C": "乙类",
+                                                "D": "不属于危化品"
+                                },
+                                "answer": "C"
+                },
+                {
+                                "text": "5、以下哪个不属于危险化学品？",
+                                "options": {
+                                                "A": "花生油",
+                                                "B": "阿洛丁",
+                                                "C": "丙酮",
+                                                "D": "苯"
+                                },
+                                "answer": "A"
+                },
+                {
+                                "text": "6、毒物侵入人体的途径不包括",
+                                "options": {
+                                                "A": "吸入",
+                                                "B": "食入",
+                                                "C": "注射",
+                                                "D": "皮肤吸收"
+                                },
+                                "answer": "C"
+                },
+                {
+                                "text": "7、人员防护中操作控制的部分原则先后顺序是",
+                                "options": {
+                                                "A": "通风、个体防护、卫生",
+                                                "B": "个体防护、通风、卫生",
+                                                "C": "卫生、个体防护、通风",
+                                                "D": "通风、卫生、个体防护"
+                                },
+                                "answer": "A"
+                },
+                {
+                                "text": "8、下面选项中，哪个标明了安全使用注意事项和防护基本要求？",
+                                "options": {
+                                                "A": "化学品标志",
+                                                "B": "化学品安全标签",
+                                                "C": "危险化学品标志",
+                                                "D": "化学品标识"
+                                },
+                                "answer": "B"
+                },
+                {
+                "text": "9、下面哪个是防毒面罩警示标识？",
+                "options": {
+                                "A": "<img class=\"option-image\" src=\"data:image/webp;base64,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\" alt=\"选项A图示\">",
+                                "B": "<img class=\"option-image\" src=\"data:image/webp;base64,UklGRvYaAABXRUJQVlA4IOoaAAAwcQCdASrwAOsAPj0ci0MiIaEXWs1YIAPEsgHYDxhuJCL5f8pfyq+UWvv2v+xfqb+2/s78r+yvsfyi/NP1f/v/3n2bf6X9gPdt+gP2K+AX9Uv+h/dPXO9YX7teo/91vVV/5vrs9Fj+e/6rrlf8J6qXmzf+n2if3br1HiX+N/Uf5r+8furoD/yn75f1f7v6Q+IPyv1Avx7+if73heQDZ5fx4p0L/f8CQ5/2C3t71f5f5FRlpCQVN+dWjO2sMTmI1O90ntf8BVJSuFUuzwi83/a1jYGeLEyRf+kFeGtFCOiGxUd9jP64crQiO9b5450xRXE33WQsmOdWn7WuXKpf95/tNtYteiy3hJ0iyLBKGCcve3/cTYoz8OC8C9IGhACZBznKthdkU44n/8rvnA0nTTWIq7CPXV4tJ6TdqEYGuljGQZuliJv+ioPeGkm3TNkZOszfj85SO1UsglkP+a+LTP700b4Ocjnvl5vv3KSAZq2OuiYJwUzKIzaFjAFbzEDEjB9thg673t/W61l8ynWlFilWLSy3I//hEue1OIBmF9Udeaf9m7gI2x5OiT4QNu4wNvORBiu9sHoaAOazGY1UbZNXB6FZPKIg9W+nux1H8YJQdz8LU322WK48/qMFZUEzAnrHdWv3lgrH7sOxDiccB6VJlhHMvCeTBACtvXnOZ4u7BLG7SQbK80DcGu3igZNZilvwjuiSL/jqwAAx8rMfKZ8NC7C+VQ2WXDNYak6pJvuaP73eZYKqWDXJG46h4LiskZ79Ao3TfrRJ0DwFZaMCLeoRx181BhTVgj6sWtTw44ycxtzceJeICXUy7ouQTXU7CpRR/BN4IDCe4KuZyK2MAfP+FAMGeQWk7t2BdpiRMBPSWYKBA2Pl5mayvuTsjy+I3jguCiCd2q9LZhkc2w2sFOO3kQB3GjHY6htdo6Ftoo3RbM3WL/3s33KsjpBaMe7h4n8BoxYipLyO+3aDGmraaCiRapdk+Zik7Ak0z2eNy+o2GXF8vwjn82bp7rT9JgzCmlF1XPbOHdugVLLO/1a9149E28YjsAPcnGMRFDHjkvCrUgPlGcHwuUOF6oqQF+hbQyrjfInKZKpF6o9PAsSl2v2UACYRpdtTKx8/igcIgZTfFME1ektzvViwtlyKaMuU0cwcpfdRdPxsfdwF+UU8gSNH/ETTxH7qZ5yyuS3phK4x6PYaw5gbS+BvzxG3ca69DExvgAD+/okYJkAspJA/1K6VLbK13C2WIxG2Zc9R1KxMyn46QktvV+ycyZznO2nWYEdyX+qnZnZ6YC9GVW5Yc3SpGjsLF/Y+yf5FGS2N7TvVwUNIgTVTm6tJIsuRbJlGUd5AO/BGsxsaK6NmYH2PWQQb247qFicZ6wd6OzKVOEIobfPlgUiDRqoizVpeEuhdAHfiaX29ggQ2r7Dv2bd0U8tpXAq1vCVRYvT5tU8OjKU44YU5XQMJgcEUxygAcP79IjVkTWCOulgM04wZTvvGVBjNd4qBLUeGQ+QjRd604S8c6twFzwRwocdsnmxd7C5IIxLKtpezdvwNoopJG//YIcbXlZcmSktspkAN670S3trFRFjIGay1631QUuWO/O1w35iXBddpehZ3Eui3mPDLFLM25MZuoSevNGRl17SosqWAnzv6aVyeLZt162sDJkubRhkPsQszyA1iGS+fXnd/na+1NcfLTnrpDEK71BddWlJEHaE4LnPAuUPkjXp6Y81fZqpKNONgjKe/ev/8YxXTLZKGQn8yCF8LmFX16VyFGPDU/FVrzUAMoEyPVN5ZI153GAwXWnuU0sctXYjNJWRkGco6cqiQI66VPQMbU4VUMzyjg7Pt+jCpeN/78Wanp2ge/t3DaLZypWzLohvvl8Kg0MxFpE81IwIHrqBgn68rure2iZnjoxzfR8hBXcydhtzh7KXn9l23axdOobOQa0RLKDm0zrUakmFzMP2ebRq8iK4OQIO7w4sM1knRqI3iwoBFys7EuoRdmOQfpzQSceS/esHAYYJpdiCgxaskytiRXawbm58R/EdiPijwQ+8RXM9ObYv/ifXho0/29COWst6NpmCpbh5LYZDyfZ+wnvdGQskOch9X/FrcABkzWSa0MWlz4dWKQVAywxP39PDmi1wkeQ4PQWWlkVhWxTUpppIuqtuOJON56xiQll0spKWR91rbStjmiVXvwUECR+/wqhi/HmYcpIaEGR6GkIxfEm1zHtbj6edSpV4Qs4m3omJJI6x6RrqaNeo3A8XPRSA+1oOQ8iEuwojXoKBzSe1dP9Mpf/OusmDVRIeu3rkgxA7t6jlwyjNDEQQ2bd97js67j7fjynNZjPDo6i96n3tI1gVnoxuSk+LZVXTZuBtao/p6o7v1AT8m9gPdSSabyu05FRdeAJnZXZNJ+wyLjXY0k66J7zN2tyqI057W74Oy4Fi8qJT9VbUbDa8ty+Eg0iNoiUgPmxsekZs2YIF9r1U00BzOwmss7pQAGosJCrmHiZxfYaAT/KhxeCv9U4OCL4hOddTF1qJgvX3LlHeSjODBxfvtBb1XxekdiDlvhxWklDhHqldpTl7nRadUzNLrCC6SZ8/OqSvkcA3b9jBdQK/jzWWVHYo0+8HVbtjQNMz9F4yUo1V7UzDAx1Dv040bbCOlwIHyuG7vQStqAfbinqdQMmFDDHlzLO+OqlgK0Ub+ZXIJGT9nQUCmL4WSDvW1qPJoyTCO9xzKlqAMaX3F+8KirM8Qurkbfwjfup92fK/4/RSISJ3Y/eGxFoevFWv7MpCd1DELJgqm6HIbBXoRvneK1bwjnG1Pr+QOfeXT05zkHZqxQjZfkyu1JFynmuYpgMAgJqeTJjUzTkSzfsse/x6y0kVtx8haPo9OTyyjzAQryT8iHhKW6cuRq6C0Ztb/cjnCbTYlFL82bLSONucIpjgKsLWjaEe1XRwXcjLQFPCKL3cP1bAXtXqyDhEoryQP1/0lpIfDkKZh04pRmkjl9atSA39bIyn4VhVfkx3H9NlfuV05a+7vb8y9onUc38H74ZnFGaEopzx12CHlRBJFWrwM9x2jvRmRyAuV2sfncFEN20PI7uclDeTdt47O83UgelBdXJyJ2bG2uoHSg9YXQquilkPbPF7eb+9iGQOO1+aBrZLyQoshcFIIV5YE4AyB1u4I4qfqfXiAufIOAa0u5jsPUbP3i4G9ocM04E5xX+IRzEjvl+75pooFpWL34xMDOFK96BysvPO1V2PnQCI52fgdugAXZ/are/1nSDrLIkaN7p1PTsgfLw2OFFNKSJ7IATt6uG2g7UNnLb0ZbWvtc1dASfffkMiTRr7OiX0dgxqDj62hTiagRB3gVkP+oYKr5Jrl6TK4udNdx1O5nuV20kj7QUCaRfzvmnNXZ0Ep3cWGNDdFRShRDGsuSWNLfX9URs1uGaV+ZvUnnKeo3f3UsuOFcspv5x2MiqE0olX4FZke3OFBelSXIjf7mkbD8M9SNx1Gyz6Tq47iie/OpNlScpOK6xLqSOetsaI0WxGyINQyS+77tSPZQFS8gatONeBv6hLWj7R7eP+uh7rfSlXZaBVvZMaNo6H1bDu/1Rp2mu3KD2UvRARUYgDeuOwI7cHL2Eux9eJUv6tcRhxk3F0lYepMg9cDvjzui7igxeE/b3Y0cv+jNF4TDR1MtxlIa6IHkKeUS8hwHGAmYvLm1a42O5NE54ikjANsy6+4ms90o1zMTpicIal4Gkc7Lyj7qc4r1TX42Qzt3HMn2heqDuX7OJS1thYn3QwSryo/u5y3UFIqfLzOA/YqA79wtgzRGfcWafT5Gag/odeoYq/EYn6+vydF/qnI3HMF5LBsCl+XgHeIfxK6BDzoq0iKB+0FRAePP4W1Kj9Ppdvqwvf7z8Nq8P/n2HUfAyUfuOGDjQsbAVqMGPpA3Hg+cLdHipdh06XVikjsUaRxsmKm3HU9Ntg9FyQrE3J9MptmJ9TzJ/m7Sn1lmadvDMOCyJdyS5pcj0OMIVoqfo7f695SEn9ER3SMnPFLjkVie8zmqT5u/Ily98afFJ6IZ0uYHNezvGn7q8LuabOISBkmnvdCviAPPbN1o1Da2PTNDgeiqNfW1tYRUgo5KC8u2AzW1E9NthhJiCmhWdaoQ+1fXvxRUUP8DF/O7Zc+FVT5hwnMLDRxwQey+xTeCBbpXSjvuBZajJFB6v940o2MAmFxKpSRLJ8Q+Blf/r7d3MTKTQT2acqb2HQQDFFKu+Ut2f9iQA88PULSNCyqU0INzi5q4F/Omn5A5B0d/SEYx0gSWJmdbQax4/lHvOgG2wuHl7d0zu6Eftr27LRufZ53CT/8f3oUYT/MHHFsQoPLoeQHtraMY9XyC47JL+paJnQjIIJAxzenA92BbmC55O2W+3uFnz3Eg/pvldbEOnV3S5Q0AkYgW+Sko2IUB7LQhk0SZadqNulwTihNMaCfBMSij2tbglq7Ycl9jB5NSN0iCRW/lnvlWFyLuafg4Q5BM1vCaWGPp3gTIQZLhLCHmZ2b/GYv3uoWfVzHhhZ2EGXzPr7cj1Sr9N2+fqYxRrs5KPUnQdQqTXeuYQjy9pwadIoZhFvlg3cll84+B0+OmV7pXR+S3uh35VszLnIX0kthGOrWVdbq3w1GDk8cbPewXTNXChQcJLO85TZGUJfHwd26vB7WvFrPfY9DOM3xhyne1a9ecQGzPHzf5H54N7fKmT4r+qk5Jlj4vY2sC4jWM4WovdeoM3BxZjNxLsg0P0XPn0Gtp8RsnjE6IEz5jPmjMnOnymEOC/bf9xF3PHhwSk4Xm1ivR9BcXp6ru4jlmeVrRbDs1Q20xAwIuGpmMScxHA+66O4UorRgwvSVQ4pzu85I/rIbtEDUxcmWDhJW6IAQTk6CHzbRHc8PXqZBIM8umvOugx+smdLzR5/kroUK2YdSiCT0IzGhVdclberwZ0Mw51izqEJhXXk9RhR2EYdqAzo24thE7XOB2emTJgg3ItldgiqM+1PnDyvajAKxmG/BcQopN7pV/dcb0RPryZbtdMcJhM3rNBzvJ/VWoOCD5tej37f7uX8sshWgWe1nc+GRBQC18q9fHEjBEwFVpwXZ8xC99Jn0Sjd3Qs0lbl22A55fygao9GLS4GkwbKuPqAweMzEWOtubUTgLw1THkGemfDkulVxWaNkYsLtHvIpZIdD3d4IIqLfk4IaYqIKlo9x0V81/5bMXuf62lcpbwrXA2cj07oV4lrqnmuOjGlvDXid+9M5SYqGYqy2q8kbEk7rFH2oNT+I/aQbz4N9Hxn928+cBrysjIkKFDmS8q16tkrtasSueJRp6n2gZiD+99cN3dWChwFDUMURWy5/SixHJywblLbJDJQuTh9hznXHOhoEE2rYgMN3A7r15hCethbVfLLxcKLoRjkKIYSqkTCqJJomq2Daj+aZs5kkaubNJziT3afpVhYynKzBImAzOaouwvXDrJkpFM6+bnkL3/9gX2YHD5B3F1c+H53xOzPlhgaR/LquZg8B6OReuanOpy5Srzy7qf6UeGrCIpyWMZJBsWy+ANifHaEE6xrCtArwJSFQAbWqYWUC9A9UANElU266FkLYUYkLnMrnMJLnem2VsxRfZwQIFsTXmw408vv9iVPY4/YjN6DuJf6MyQmBzhYGGQtfib6KM+4ufX6DaO6z7ON0rVzU1zBoHWP0u/Qd7iNOpOUuZ6zr7NbLePePkrfFEzXRh9dCG72h+gO6Dib/Ih+ppMLy8erKStV0nt8r4z+05nhzvEPceyy1ibwNsTBsicJlotOgz6M4g4aCrVQbPBXOh3lSZw7Cf27vAvG6UT4J2D+C6dhkg6YeU8wORn0KM9Tk4EdpNNu8glP8YRsAhsaof5A7+cV2AgG0akCDZR7YkHArhuJWYC5ZY2qpj5n2Eh2GPUx+yxmZz3nC1AUOryKeuJmXO7Fj6aBQEs57lcxK4ba1wecHDurVgXtN7Ng90U6/cDI48O/TnkGbS4mTitY5xdYj7wbIbrxW2w74kyBGWu4ytKPWskE3Mk1P9ngCSN3YHgXmupUj+mYDh1fRAh8q2GoXmlrPXd8wH87T3OZngLhl+DxL3CFfGrXiagNoczFC7y1iFIrAg0e7f1DB0zLp04/7bx7e0jF7u7/gBVUPrsffE5T3AHzSAL+hh/Vz7odoNDm2kgHhpLolhKZNeGH/94fCdhFqM+61Rakb1VoyjfxfyPQ4VYtd0YBal1/v0VZFB/Oa+rjwfeh7NmH96IyOuFks5MDoz/giij209k48tl2HNLo/r2ef3HRANWj4Nim1ZzIvH9VwtRNICws26+RLV3hfnVZTInRWDX2L4X5jPim2JmkioipIUrjOt6Eh0M41svj6hxns78+Y88Ky1zv9LD+MUEhsxZUB8kZebt4ZCGIczKMb4Ya5eACpTIRKXtu0U/GVo4vZO9cu1yyNLprGF6bRATuY4z7rIWYBwWeJ6lThX+kon14zBPlxEQ6AUGsU57LmCDl/7/XNJ5qgZkJ0RdmpdP/mMY3x2/xGYUFk2j2n6bU3J2ZqrMVcZCEZNc2BupWtmTitX0QHYu5/290G3nuhM0S3op4ufhhssFDDFVU/tdH51sXmoIXQPtoZv1lkt1BumKdTRemdSeeANRijHz6sHZTVmPef8+Zq5n+TYH2y88Zj3zKgbiACOuc+sUvTUOq6iTJMNelOm6xiP+FK4FFMce9rUL+WXG3ReYEZ8D1KGubrg0S5tH276FdPuUx5Cr5TszDFzAj53wD3Pg1PaQdKG5PMGevvhOnuHlKBbnZCChq5iexyxtBvcNW0cHCEKTz1KQFdtsJdhd2Mj03FoZp9/yZ2SWw2E8ZAbtOTia/oWw3dptZnWXoPIM4e9sSkcVxtODrF0JGV3o6jZYpYP/VZpX7Ag3x/rLFumDVCy5tAEespOPMYgxMrekyHCfiCWDdmsr9F8DbLnoRU26ltp9U7khs9lqfJ8+Do9bAnGNvdpOlFt/hDoG29PyM3dlTG9D2Mld7U/cjoeYxghHjOVA1u5Yheu696VY+h7x8iKKGqHVapy7WKu0/XXpF8BC4W0MEgoJex/H4dLPthsLMUJDaz1E1pwU4LhxnycliXWIyU7hPmf+f/YzXGNhcJmmN2jsc84n94gvvRrVSrsHUv7d32gEe7Sba6O4U7dyuP94RULnLp5a2LGW9k/5g7/j8PNsB3h9ZxruFBSKrtO4EgAQv1mbWYvPpECktUNpqc9AjSLHGutIfvfLf28WdQz3j9fQ3VQFDuwOY89ooQCS/l8ww7V7sTL6JaRusVCD4/OR/0smvdk33rRKMAAQWwgMA7GSTcxZiOWMR5DBIyGHqWCghP9TDfGM2RalN46CiGTtkF1f7oa5spmplwEHDxW+ikMPXGkrXsjvUkZT3NThizDb2GseC2P6dMxhYhG6Q8qQ+yskYsT0Lwebf/7ZPLakO4/NyUx0AGeNky0oX/ZP3JdIEvY8ZM7Xyd/igM7najh0K8XBky7LZZtVd4DOem/vpzdw8q9tnGTGSq0KOkwInvQ1tWcO4SpO4Mv3qAoGJMzkhS6B3i4zeZ7/ru5fTXYo2+ykKwoSt/46I//Sf7ha0k7Vf/EuyK+/G5eA3KOars+a8fwDVBPI2J0fvLOwz4f8VRRdOYLc7aezilXO2v7gkhsGtrCiGs7q0v5ZWoy28EoRtxzdtPW2pH8U6JPOAuldrffqApMUH3VQrBW0An0tcZC9QO/cKZMA66HtyZYd4aSE38HtteV/BMncehWmGjOuMgDTKkypME+xCpvnKhvPav0ZxfOOWB3M2n2L2UA9wOqK2ab/rwMI1Hj7aVCIWff88ILAUoZE/xn9hahcekRU8r7cHU2rc6xttIuuR8JVBOE0jLJdZHx4EML2hD1ZPJe3t10APeSqfXEDG/sueTKSBnxVDFKtnWZN4f0ju6rjVtbL8MXJligugmBVWnJIeR7GjOplexGOVSTdSqqygk5V9Is1wpPAdWcJp04wsCBd9Ey4o/yCCLs2xFLyA/q04mAARsILKp3Im4shEY6gzpBnKFffz+XHKFuLpEnJYd8YENBzTumCJWVs4SZtEnj8gDANDVUcrRWE2MKkZgDj2vcfPlC2fAzHvKU37B+TRo0Rb62rftj1D41hhTiXl2jJqshr0Rcei6AfJc1evo4BntP9KWQ3Y8bD+fCeEQV+AmeqJHAnRM3Tuyql0oBS981AJk0PHxiVvOMl5+Q05RKIRLbWxQgBRvtpDn12R7bE66iU8OSsgcplGqpOEQLxSsEm8z9F9KGHCjB1xzkznn96vCpK2VdHS6VJfVnclba6GV1444EOAfrvOAYeOCpdcovRgRDWONawoYZ2aXnxRqHHfw8esQ78xa/uZQAH6lldisbjN4PwqyVx7r13kEmdD30NnvpGllxhvtO0cG4QvZ4NGj1JXy1lEBTa0GiIle2wD2BBPZCelY6L6ddq05FMTcxf3A2+BAXTMK+AnP3xsBfExiVwWZS18TpQkVWaNwK2dq17++8BPBlh74wjDHIeyYoy3EsUGKUfpZoPNCgAMTWJUFJFCLQgFHmDsXGpeZILxDtuyEbyLac/TV3bYE5zfjHsy1esk+B/WAX80Wkcipo8d5jTaibAdPODk0Q3Lu+wPChGzJ5SSvpCG7ywDs8RHamqwwW3+NCaanK+H+1+q4EwwSKW7oE8suHJaX0lxoTzmXur6ZhktoQrsxSkLTtfwi0Gx158TGayU1w3iHPSc76QgflCbsOuvcKFIPImmbOXpGXzKVX+3xrHtRwDXuGat6JOiNKIQhtj+8a3X1IxX6yPqlXTMI+kyb1rO8Tu38XjZftzr54az6Df0n7nIZVU91FVnvA/Y+b0Ex/qYxe6b0qYUk+H8zpsPLh/qngUMCY9hmMkKFzTLtv2szznlj8mYEPFBEHhCPeVARqLP3mTUDTRdKboKVA8nB2P+d6h5xPmC6eponpqcRMzve8CjO4AFqM7LxUhopMNhWi7025tdduhNUKnc0IWp88UHsk1tOpFOA9i968peAc0cB5FDZVVf5YrfKduNVFFVZswUsVRG1p9SF6zK+Go0+BGhB7TE8qPYOixu2wArwF/Yha2mfxOH9qK1SULHQAblNP1iwrRSr1E0I2t3PJyCq+d+U40SIN59YkEPSDFW3E+7Aeg+8qRu+GiuG2WDfb4mH67vQhBKN0AZYhRSdSCbgHf0cTSLkKkYRhhAAAAA==\" alt=\"选项B图示\">",
+                                "C": "<img class=\"option-image\" src=\"data:image/webp;base64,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\" alt=\"选项C图示\">",
+                                "D": "<img class=\"option-image\" src=\"data:image/webp;base64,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\" alt=\"选项D图示\">"
+                },
+                "answer": "B"
+},
+                {
+                                "text": "10、化学品柜内的化学品存放量不得超过多少天使用量？",
+                                "options": {
+                                                "A": "1",
+                                                "B": "2",
+                                                "C": "3",
+                                                "D": "4"
+                                },
+                                "answer": "C"
+                },
+                {
+                                "text": "11、存放在生产现场的危险化学品不得超过多少小时的供应量？",
+                                "options": {
+                                                "A": "8",
+                                                "B": "12",
+                                                "C": "24",
+                                                "D": "48"
+                                },
+                                "answer": "C"
+                },
+                {
+                                "text": "12、危险化学品的危害主要分为三类，不包括",
+                                "options": {
+                                                "A": "燃烧危害",
+                                                "B": "毒性危害",
+                                                "C": "环境危害",
+                                                "D": "其他危害"
+                                },
+                                "answer": "D"
+                },
+                {
+                                "text": "三、多选题 1、危险化学品仓库防火管理包括",
+                                "options": {
+                                                "A": "严格控制火源",
+                                                "B": "严禁混放",
+                                                "C": "防止超期超量贮存",
+                                                "D": "设置防爆电气"
+                                },
+                                "answer": [
+                                                "A",
+                                                "B",
+                                                "C"
+                                ]
+                },
+                {
+                                "text": "2、生产性毒物进入人体的途径有",
+                                "options": {
+                                                "A": "呼吸道",
+                                                "B": "皮肤",
+                                                "C": "消化道"
+                                },
+                                "answer": [
+                                                "A",
+                                                "B",
+                                                "C"
+                                ]
+                },
+                {
+                                "text": "3、油漆中主要职业危害物质为甲醛、苯，对人体的危害为",
+                                "options": {
+                                                "A": "致畸性",
+                                                "B": "败血",
+                                                "C": "神经系统受损"
+                                },
+                                "answer": [
+                                                "A",
+                                                "B",
+                                                "C"
+                                ]
+                },
+                {
+                                "text": "4、当危化品发生泄漏应急处置时，处置人员必须佩戴",
+                                "options": {
+                                                "A": "呼吸器",
+                                                "B": "防化服",
+                                                "C": "橡胶手套",
+                                                "D": "静电服"
+                                },
+                                "answer": [
+                                                "A",
+                                                "B",
+                                                "C",
+                                                "D"
+                                ]
+                },
+                {
+                                "text": "5、危化品安全技术说明书内容包括",
+                                "options": {
+                                                "A": "成分组成信息",
+                                                "B": "危险性概述",
+                                                "C": "运输信息",
+                                                "D": "稳定性和反应性"
+                                },
+                                "answer": [
+                                                "A",
+                                                "B",
+                                                "C",
+                                                "D"
+                                ]
+                }
+]
         };
 
         let currentQuizSet = "化学实验教学中心安全知识练习题（I）";
         let questions = quizSets[currentQuizSet];
         let wrongQuestions = [];
+        let answeredQuestions = {};
+        let selectedAnswers = {};
         const itemsPerPage = 10;
         let currentPage = 1;
         const totalPages = () => Math.ceil(questions.length / itemsPerPage);
@@ -481,69 +767,115 @@
         function renderQuestions() {
             const quizContainer = document.getElementById('quiz');
             quizContainer.innerHTML = '';
-
             const start = (currentPage - 1) * itemsPerPage;
             const end = Math.min(start + itemsPerPage, questions.length);
-
             for (let i = start; i < end; i++) {
                 const q = questions[i];
                 const div = document.createElement('div');
+                const hasImageOptions = q.options && Object.values(q.options).some(value => value.includes('option-image'));
                 div.className = 'question';
-                
-                // 判断题或选择题的选项渲染
-                if (typeof q.answer === "boolean") {
-                    div.innerHTML = `
-                        <p>${q.text}</p>
-                        <div class="options">
-                            <button onclick="checkAnswer(${i}, true)">正确</button>
-                            <button onclick="checkAnswer(${i}, false)">错误</button>
-                        </div>
-                        <div class="result" id="result-${i}"></div>
-                    `;
+                div.dataset.questionIndex = i;
+                let optionButtons;
+                if (typeof q.answer === 'boolean') {
+                    optionButtons = `
+                        <button data-answer="true" onclick="checkAnswer(${i}, true)">正确</button>
+                        <button data-answer="false" onclick="checkAnswer(${i}, false)">错误</button>`;
+                } else if (q.options) {
+                    optionButtons = Object.entries(q.options).map(([key, value]) =>
+                        `<button data-answer="${key}" onclick="${Array.isArray(q.answer) ? `toggleAnswer(${i}, '${key}', this)` : `checkAnswer(${i}, '${key}')`}">${key}. ${value}</button>`
+                    ).join('');
+                    if (Array.isArray(q.answer)) optionButtons += `<button class="confirm-answer" onclick="checkMultipleAnswer(${i})">确认答案</button>`;
                 } else {
-                    div.innerHTML = `
-                        <p>${q.text}</p>
-                        <div class="options">
-                            <button onclick="checkAnswer(${i}, 'A')">A</button>
-                            <button onclick="checkAnswer(${i}, 'B')">B</button>
-                            <button onclick="checkAnswer(${i}, 'C')">C</button>
-                            <button onclick="checkAnswer(${i}, 'D')">D</button>
-                        </div>
-                        <div class="result" id="result-${i}"></div>
-                    `;
+                    optionButtons = ['A', 'B', 'C', 'D'].map(key =>
+                        `<button data-answer="${key}" onclick="checkAnswer(${i}, '${key}')">${key}</button>`
+                    ).join('');
                 }
+                div.innerHTML = `
+                    <p>${q.text}</p>
+                    ${Array.isArray(q.answer) ? '<p class="multi-hint">多选题，可选择多个答案后点击“确认答案”。</p>' : ''}
+                    ${q.image ? `<img class="question-image" src="${q.image}" alt="题目图示">` : ''}
+                    <div class="options${hasImageOptions ? ' image-options' : ''}">${optionButtons}</div>
+                    <div class="result" id="result-${i}" aria-live="polite"></div>`;
                 quizContainer.appendChild(div);
+                restoreQuestionState(i, div);
             }
+        }
+
+        function restoreQuestionState(index, questionDiv) {
+            const selected = selectedAnswers[index] || [];
+            questionDiv.querySelectorAll('[data-answer]').forEach(button => button.classList.toggle('selected', selected.includes(button.dataset.answer)));
+            if (answeredQuestions[index]) displayAnswerResult(index, answeredQuestions[index].userAnswer, questionDiv);
+        }
+
+        function toggleAnswer(index, answer, button) {
+            if (answeredQuestions[index]) return;
+            const answers = selectedAnswers[index] || (selectedAnswers[index] = []);
+            const position = answers.indexOf(answer);
+            if (position === -1) { answers.push(answer); button.classList.add('selected'); }
+            else { answers.splice(position, 1); button.classList.remove('selected'); }
+        }
+
+        function checkMultipleAnswer(index) {
+            const answers = selectedAnswers[index] || [];
+            if (answers.length === 0) {
+                const resultDiv = document.getElementById(`result-${index}`);
+                resultDiv.textContent = '请至少选择一个答案。';
+                resultDiv.className = 'result wrong';
+                return;
+            }
+            checkAnswer(index, answers);
         }
 
         function updatePaginationButtons() {
             document.getElementById('prevBtn').disabled = currentPage === 1;
             document.getElementById('nextBtn').disabled = currentPage === totalPages();
+            document.getElementById('pageInfo').textContent = `第 ${currentPage} / ${totalPages()} 页`;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(answeredQuestions).length;
+            document.getElementById('progressInfo').textContent = `已完成 ${answeredCount} / ${questions.length} 题`;
+        }
+
+        function scrollToFirstQuestion() {
+            document.querySelector('#quiz .question')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function checkAnswer(index, userAnswer) {
-            const correctAnswer = questions[index].answer;
-            const resultDiv = document.getElementById(`result-${index}`);
-            const isCorrect = userAnswer === correctAnswer;
+            if (answeredQuestions[index]) return;
+            answeredQuestions[index] = { userAnswer: Array.isArray(userAnswer) ? [...userAnswer] : userAnswer };
+            displayAnswerResult(index, userAnswer);
+            updateProgress();
+        }
 
+        function displayAnswerResult(index, userAnswer, questionDiv = null) {
+            const correctAnswer = questions[index].answer;
+            const normalizedUserAnswer = Array.isArray(userAnswer) ? [...userAnswer].sort().join('') : userAnswer;
+            const normalizedCorrectAnswer = Array.isArray(correctAnswer) ? [...correctAnswer].sort().join('') : correctAnswer;
+            const isCorrect = normalizedUserAnswer === normalizedCorrectAnswer;
+            const container = questionDiv || document.querySelector(`[data-question-index="${index}"]`);
+            const resultDiv = container.querySelector('.result');
             if (isCorrect) {
                 resultDiv.textContent = '回答正确！';
                 resultDiv.className = 'result correct';
             } else {
-                resultDiv.textContent = `回答错误！正确答案：${correctAnswer}`;
+                resultDiv.textContent = `回答错误！正确答案：${formatAnswer(correctAnswer)}`;
                 resultDiv.className = 'result wrong';
                 addToWrongQuestions(index);
             }
+            container.querySelectorAll('.options button').forEach(button => button.disabled = true);
+        }
 
-            const buttons = document.querySelectorAll(`#quiz .question:nth-child(${index - (currentPage - 1) * itemsPerPage + 1}) .options button`);
-            buttons.forEach(btn => btn.disabled = true);
+        function formatAnswer(answer) {
+            if (Array.isArray(answer)) return answer.join('、');
+            if (answer === true) return '正确';
+            if (answer === false) return '错误';
+            return answer;
         }
 
         function addToWrongQuestions(index) {
-            if (!wrongQuestions.includes(index)) {
-                wrongQuestions.push(index);
-                updateWrongQuestions();
-            }
+            if (!wrongQuestions.includes(index)) { wrongQuestions.push(index); updateWrongQuestions(); }
         }
 
         function updateWrongQuestions() {
@@ -551,8 +883,25 @@
             wrongList.innerHTML = '';
             wrongQuestions.forEach(index => {
                 const li = document.createElement('li');
-                li.textContent = `${questions[index].text}（正确答案：${questions[index].answer}）`;
+                const button = document.createElement('button');
+                button.className = 'wrong-link';
+                button.type = 'button';
+                button.textContent = `${questions[index].text}（正确答案：${formatAnswer(questions[index].answer)}）`;
+                button.onclick = () => goToQuestion(index);
+                li.appendChild(button);
                 wrongList.appendChild(li);
+            });
+        }
+
+        function goToQuestion(index) {
+            currentPage = Math.floor(index / itemsPerPage) + 1;
+            renderQuestions();
+            updatePaginationButtons();
+            requestAnimationFrame(() => {
+                const target = document.querySelector(`[data-question-index="${index}"]`);
+                target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                target?.classList.add('highlight');
+                setTimeout(() => target?.classList.remove('highlight'), 1600);
             });
         }
 
@@ -561,25 +910,20 @@
             questions = quizSets[currentQuizSet];
             currentPage = 1;
             wrongQuestions = [];
+            answeredQuestions = {};
+            selectedAnswers = {};
             renderQuestions();
             updatePaginationButtons();
             updateWrongQuestions();
+            scrollToFirstQuestion();
         }
 
         function prevPage() {
-            if (currentPage > 1) {
-                currentPage--;
-                renderQuestions();
-                updatePaginationButtons();
-            }
+            if (currentPage > 1) { currentPage--; renderQuestions(); updatePaginationButtons(); scrollToFirstQuestion(); }
         }
 
         function nextPage() {
-            if (currentPage < totalPages()) {
-                currentPage++;
-                renderQuestions();
-                updatePaginationButtons();
-            }
+            if (currentPage < totalPages()) { currentPage++; renderQuestions(); updatePaginationButtons(); scrollToFirstQuestion(); }
         }
 
         console.log("Script is running!");
